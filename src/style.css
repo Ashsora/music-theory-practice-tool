@@ -14,10 +14,9 @@ button,
 nav,
 .prompt,
 .mode,
-.tools,
-.tools span,
+.actions,
+.actions span,
 h2,
-footer,
 .label,
 .score,
 .meta {
@@ -54,7 +53,7 @@ main {
   margin: auto;
 }
 nav {
-  height: 72px;
+  height: 60px;
   font-weight: 750;
   font-size: 21px;
   gap: 11px;
@@ -75,9 +74,7 @@ h2 b {
   color: white;
 }
 .score,
-.settings,
-.tools,
-footer {
+.actions {
   font-size: 14px;
   font-weight: 500;
 }
@@ -89,14 +86,9 @@ footer {
 .score svg {
   color: #ee6b34;
 }
-.settings,
-footer button {
-  border: 1px solid #dadad4;
-  padding: 9px 14px;
-  background: white;
-}
+
 main {
-  padding: 24px 0 50px;
+  padding: 16px 0 50px;
 }
 .hero {
   position: relative;
@@ -105,8 +97,8 @@ main {
   border-radius: 20px;
   background: #232421;
   color: #fffdf6;
-  padding: 32px 4%;
-  height: 178px;
+  padding: 22px 4%;
+  height: 150px;
 }
 .meta {
   gap: 16px;
@@ -204,18 +196,6 @@ main {
     inset 0 0 0 10px #ba4822;
   color: #242522;
 }
-.tools,
-footer {
-  justify-content: space-between;
-}
-.tools {
-  height: 58px;
-  color: #55564f;
-  padding: 0 4px;
-}
-.tools span {
-  gap: 6px;
-}
 i {
   width: 36px;
   height: 21px;
@@ -248,9 +228,6 @@ article,
   gap: 20px;
   align-items: start;
 }
-.layout.wide {
-  grid-template-columns: 1fr;
-}
 article {
   gap: 16px;
   min-width: 0;
@@ -265,7 +242,7 @@ dialog {
 }
 aside {
   position: sticky;
-  top: 14px;
+  top: 78px;
 }
 h2 {
   font-size: 18px;
@@ -281,7 +258,7 @@ h2 b {
   font-size: 16px;
 }
 small,
-h2 span {
+h2 .ok {
   font-weight: 500;
   font-size: 13px;
   color: #74746f;
@@ -307,13 +284,6 @@ h2 span {
   box-shadow: 0 1px 1px #00000008;
   background: #fbfbf9;
 }
-.suffix {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-}
-.suffix button {
-  font-size: 14px;
-  min-height: 37px;
-}
 .options button:hover {
   border-color: #f48758;
   background: #fff6ed;
@@ -335,7 +305,7 @@ h2 span {
   border-color: #f08771;
   background: #ffebe6;
 }
-footer button,
+
 .primary {
   height: 45px;
   padding: 0 20px;
@@ -353,13 +323,11 @@ footer button,
   color: white;
 }
 dialog {
-  width: min(420px, 95%);
-  padding: 0;
+  width: min(480px, 95%);
+  padding: 24px;
   color: inherit;
 }
-form {
-  padding: 24px;
-}
+
 dialog::backdrop {
   background: #17171270;
 }
@@ -371,16 +339,6 @@ dialog p {
   line-height: 1.75;
   color: #656661;
 }
-label {
-  display: block;
-  padding: 7px 0;
-  cursor: pointer;
-  font-weight: bold;
-}
-input {
-  accent-color: var(--orange);
-  margin-right: 16px;
-}
 @media (max-width: 1080px) {
   .layout {
     grid-template-columns: minmax(0, 1fr) 320px;
@@ -391,9 +349,6 @@ input {
   }
   .options {
     grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .suffix {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .record {
     right: 2%;
@@ -414,7 +369,6 @@ input {
   }
   aside {
     position: static;
-    grid-row: 1;
   }
   .record {
     right: -100px;
@@ -441,11 +395,6 @@ input {
     font-size: 12px;
     margin-right: 3px;
     gap: 3px;
-  }
-  .settings {
-    font-size: 0;
-    gap: 0;
-    padding: 9px;
   }
   main {
     padding-top: 14px;
@@ -495,9 +444,6 @@ input {
   .meta {
     font-size: 14px;
   }
-  .suffix {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
   .options {
     gap: 5px;
   }
@@ -506,10 +452,6 @@ input {
   }
   h2 {
     font-size: 16px;
-  }
-  .tools {
-    height: 48px;
-    font-size: 13px;
   }
 }
 @media (min-width: 851px) and (max-width: 1150px) {
@@ -548,10 +490,177 @@ input {
   .mode {
     padding-left: 5px;
   }
-  .suffix button {
-    font-size: 12px;
-  }
   .score {
     font-size: 11px;
+  }
+}
+.welcome {
+  max-width: 1060px;
+  margin-top: clamp(10px, 7vh, 90px);
+}
+.welcome .hero {
+  height: 235px;
+  border-radius: 22px 22px 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+h1 {
+  margin: 0;
+  font-size: 46px;
+  letter-spacing: 2px;
+}
+.welcome p {
+  color: #d6d6ce;
+  font-size: 17px;
+  margin: 15px 0 0;
+}
+.start {
+  border-radius: 0 0 22px 22px;
+  padding: 34px 4%;
+}
+.launch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  color: #65655f;
+  font-size: 14px;
+}
+.launch button {
+  height: 50px;
+  width: 175px;
+  font-size: 16px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: #f6f5f0;
+  padding: 13px 0;
+}
+.actions button {
+  height: 40px;
+  border: 1px solid var(--line);
+  padding: 0 15px;
+  background: white;
+}
+.actions span {
+  margin-left: auto;
+  gap: 5px;
+  font-weight: 600;
+}
+.actions button.primary,
+.primary {
+  background: #ef5721;
+  color: #fff;
+  border: none;
+}
+.actions button.primary:hover,
+.primary:hover {
+  background: #d74612;
+}
+.actions span + .primary {
+  margin-left: 6px;
+}
+dialog .range {
+  margin-top: 24px;
+}
+dialog .range h2 {
+  font-size: 15px;
+}
+dt {
+  font-size: 14px;
+  color: #726f67;
+}
+dd {
+  margin: 6px 0 16px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.field {
+  margin-top: 13px;
+}
+.label {
+  gap: 4px;
+  margin-bottom: 7px;
+}
+h2 .help {
+  margin-left: -6px;
+}
+@media (max-width: 850px) {
+  .welcome .record {
+    right: -55px;
+  }
+  .welcome p {
+    max-width: 60%;
+    line-height: 1.7;
+  }
+  .actions button {
+    padding: 0 9px;
+  }
+  .actions span {
+    display: none;
+  }
+  .actions span + .primary {
+    margin-left: auto;
+  }
+}
+@media (max-width: 670px) {
+  .welcome {
+    margin-top: 0;
+  }
+  .welcome .hero {
+    height: 165px;
+  }
+  .welcome p {
+    max-width: 100%;
+    font-size: 14px;
+    margin-top: 10px;
+  }
+  h1 {
+    font-size: 30px;
+  }
+  .launch {
+    flex-wrap: wrap;
+    padding-top: 16px;
+  }
+  .launch button {
+    width: 100%;
+    height: 43px;
+  }
+  .actions {
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 13px;
+    padding: 9px 0;
+  }
+  .actions button {
+    flex-direction: column;
+    gap: 4px;
+    padding: 0 6px;
+    height: 54px;
+    flex: 1;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+  .actions button:first-child {
+    flex: 0 0 32px;
+  }
+  .actions .primary {
+    min-width: 0;
+  }
+  dialog {
+    padding: 16px;
+  }
+}
+@media (max-width: 365px) {
+  .actions button {
+    font-size: 12px;
+    padding: 0 3px;
   }
 }

@@ -10,8 +10,11 @@ import {
   RotateCcw,
   X,
   Trophy,
-  ChevronRight,
+  House,
 } from "lucide-vue-next";
+import Chord from "./Chord.vue";
+import Help from "./Help.vue";
+import ModePicker from "./ModePicker.vue";
 import Fifths from "./Fifths.vue";
 import {
   question,
@@ -25,10 +28,33 @@ import {
 
 const enabled = ref(modes.map((_, i) => i));
 const settings = ref();
-const showWheel = ref(true);
+const draft = ref([]);
+const answer = ref();
+const tips = {
+  interval:
+    "从低音向上数。先按音名字母确定几度，再看升降号。比如 C 到 F♯ 是 ♯4，C 到 G♭ 是 ♭5。",
+  suffix:
+    "以左边的音为根音。先取调式的第 1、3、5 级，再看高音是否需要加入。输入 min、7 或 add 等关键词，选中完整和弦名。",
+  tones:
+    "选出和弦里的每个音，包括根音。高音如果已经是三和弦中的音，只选三个音就好。再次点击可取消。",
+  scale:
+    "从主音出发，选齐这个调式的七个音，顺序不限。罗马数字表示主音在母大调中的级数。",
+};
+function configure() {
+  draft.value = [...enabled.value];
+  settings.value.showModal();
+}
+function apply() {
+  enabled.value = [...draft.value];
+  settings.value.close();
+}
+function reveal() {
+  assisted.value = true;
+  answer.value.showModal();
+}
 const count = ref(0),
   score = ref(0),
-  revealed = ref(false),
+  attempt = ref(0),
   earned = ref(false);
 const assisted = ref(false);
 const q = ref(),
@@ -36,12 +62,12 @@ const q = ref(),
   picks = ref({});
 const sections = [
   ["音程关系", ["interval"]],
-  ["主和弦", ["root", "suffix", "tones"]],
+  ["主和弦", ["suffix", "tones"]],
   ["调式音阶", ["scale"]],
 ];
 const labels = {
   interval: "音程",
-  root: "根音",
+
   suffix: "和弦名",
   tones: "组成音",
   scale: "音阶",
@@ -64,7 +90,7 @@ function next() {
     candidates[Math.floor(Math.random() * candidates.length)]);
   options.value = {
     interval: shuffle(intervals),
-    root: shuffle(x.notes),
+
     suffix: shuffle(suffixes),
     tones: shuffle(x.notes),
     scale: shuffle(x.notes),
@@ -75,18 +101,17 @@ function next() {
   window.scrollTo(0, 0);
 }
 function reset() {
-  picks.value = { interval: [], root: [], suffix: [], tones: [], scale: [] };
-  revealed.value = false;
+  picks.value = { interval: [], suffix: [], tones: [], scale: [] };
+  attempt.value++;
 }
-next();
 const target = (k) => [q.value[k]].flat();
 function status(k) {
   const chosen = picks.value[k];
   if (chosen.some((v) => !target(k).includes(v))) return "wrong";
   return chosen.length === target(k).length ? "ok" : "";
 }
-const done = computed(() =>
-  Object.keys(labels).every((k) => status(k) === "ok"),
+const done = computed(
+  () => !!q.value && Object.keys(labels).every((k) => status(k) === "ok"),
 );
 watch(done, (ok) => {
   if (ok && !earned.value && !assisted.value) {
@@ -135,17 +160,12 @@ async function play() {
   <header>
     <nav>
       <b class="logo"><AudioLines :size="26" stroke-width="2.6" /></b>乐理练习室
-      <span class="score"><Trophy :size="17" /> 独立完成 {{ score }} 题</span>
-      <button
-        class="settings"
-        aria-label="练习设置"
-        @click="settings.showModal()"
+      <span class="score" v-if="count"
+        ><Trophy :size="17" /> 独立完成 {{ score }} 题</span
       >
-        <SlidersHorizontal :size="16" />练习设置
-      </button>
     </nav>
   </header>
-  <main>
+  <main :class="{ welcome: !q }">
     <section class="hero">
       <svg
         class="waves"
@@ -178,132 +198,151 @@ async function play() {
       <div class="record">
         <div><AudioLines :size="40" stroke-width="2.5" /></div>
       </div>
-      <div class="meta">
-        第 {{ String(count).padStart(2, "0") }} 题 <span>从低音到高音</span>
-      </div>
-      <div class="prompt">
-        {{ q.root }} <ArrowRight class="arrow" :size="42" :stroke-width="1.6" />
-        {{ q.high }}
-        <div class="mode">
-          <b>{{ roman[q.mode] }}</b
-          >{{ modes[q.mode] }}
+      <template v-if="!q">
+        <h1>调式练习</h1>
+        <p>辨认音程，找出主和弦与调式音阶。</p>
+      </template>
+      <template v-else>
+        <div class="meta">
+          第 {{ String(count).padStart(2, "0") }} 题 <span>低音为主音</span>
         </div>
-        <button
-          class="listen"
-          @click="play"
-          title="播放两个音符"
-          aria-label="播放两个音符"
-        >
-          <Play :size="16" fill="currentColor" />
+        <div class="prompt">
+          {{ q.root }}
+          <ArrowRight class="arrow" :size="42" :stroke-width="1.6" />
+          {{ q.high }}
+          <div class="mode">
+            <b>{{ roman[q.mode] }}</b>{{ modes[q.mode] }}
+          </div>
+          <button
+            class="listen"
+            @click="play"
+            title="试听"
+            aria-label="播放两个音符"
+          >
+            <Play :size="16" fill="currentColor" />
+          </button>
+        </div>
+      </template>
+    </section>
+    <section class="card start" v-if="!q">
+      <ModePicker v-model="enabled" />
+      <div class="launch">
+        <span>可多选，每题从所选调式中随机出题。</span>
+        <button class="primary" @click="next">
+          {{ count ? "开始新题" : "开始练习" }}<ArrowRight :size="18" />
         </button>
       </div>
     </section>
-    <div class="tools">
-      <span v-if="done" class="ok"><CircleCheck :size="17" />全部正确</span>
-      <button v-else @click="reset"><RotateCcw :size="15" />重新作答</button>
-      <button
-        @click="showWheel = !showWheel"
-        role="switch"
-        :aria-checked="showWheel"
-      >
-        显示五度圈<i :class="{ on: showWheel }"></i>
-      </button>
-    </div>
-    <div class="layout" :class="{ wide: !showWheel }">
-      <article>
-        <section
-          class="card"
-          v-for="([title, fields], i) in sections"
-          :key="title"
-        >
-          <h2>
-            <b>{{ i + 1 }}</b
-            >{{ title }}
-            <span
-              v-if="
-                i === 1 && status('root') === 'ok' && status('suffix') === 'ok'
-              "
-              class="ok"
-              >{{ q.root }}{{ q.suffix }}</span
-            >
-            <small v-if="fields.length === 1" :class="status(fields[0])">{{
-              hint(fields[0])
-            }}</small>
-          </h2>
-          <div v-for="k in fields" :key="k" class="field">
-            <div class="label" v-if="fields.length > 1">
-              {{ labels[k] }}<small :class="status(k)">{{ hint(k) }}</small>
-            </div>
-            <div
-              class="options"
-              :class="k"
-              role="group"
-              :aria-label="labels[k]"
-            >
-              <button
-                v-for="v in options[k]"
-                :key="v"
-                :aria-pressed="picks[k].includes(v)"
-                :class="
-                  picks[k].includes(v)
-                    ? target(k).includes(v)
-                      ? 'correct'
-                      : 'incorrect'
-                    : ''
-                "
-                @click="pick(k, v)"
-              >
-                {{ v }}
-              </button>
-            </div>
-          </div>
-        </section>
-        <section v-if="revealed || done" class="card answer">
-          <h2>{{ done ? "全部正确！" : "参考答案" }}</h2>
-          <p>{{ q.interval }} · {{ names[intervals.indexOf(q.interval)] }}</p>
-          <p>{{ q.root }}{{ q.suffix }}　{{ q.tones.join(" · ") }}</p>
-          {{ q.root }} {{ modes[q.mode] }}　{{ q.scale.join(" · ") }}
-        </section>
-        <footer>
-          <button
-            @click="
-              assisted = true;
-              revealed = !revealed;
-            "
-            v-if="!done"
+    <template v-else>
+      <div class="actions">
+        <button aria-label="返回首页" title="返回首页" @click="q = null">
+          <House :size="17" />
+        </button>
+        <button class="settings" @click="configure">
+          <SlidersHorizontal :size="16" />练习设置
+        </button>
+        <button class="reset" @click="reset">
+          <RotateCcw :size="16" />重新作答
+        </button>
+        <button class="reveal" @click="reveal">
+          <CircleCheck v-if="done" :size="17" class="ok" /><Eye
+            v-else
+            :size="17"
+          />{{ done ? "核对答案" : "查看答案" }}
+        </button>
+        <span v-if="done" class="ok"><CircleCheck :size="17" />全部正确</span>
+        <button class="primary" @click="next">
+          下一题 <ArrowRight :size="17" />
+        </button>
+      </div>
+      <div class="layout">
+        <article>
+          <section
+            class="card"
+            v-for="([title, fields], i) in sections"
+            :key="title"
           >
-            <Eye :size="17" />{{ revealed ? "收起答案" : "查看答案" }}
+            <h2>
+              <b>{{ i + 1 }}</b>{{ title }}
+              <Help :label="title">{{ tips[fields[0]] }}</Help>
+              <small aria-live="polite" :class="status(fields[0])">{{
+                hint(fields[0]) || (i === 0 ? "单选" : "")
+              }}</small>
+            </h2>
+            <div v-for="k in fields" :key="k" class="field">
+              <template v-if="k === 'suffix'">
+                <Chord
+                  :key="attempt"
+                  :options="options.suffix"
+                  :root="q.root"
+                  :value="picks.suffix[0] || ''"
+                  :status="status(k)"
+                  @choose="picks.suffix = [$event]"
+                />
+              </template>
+              <template v-else>
+                <div class="label" v-if="k === 'tones'">
+                  和弦组成音<Help :label="labels[k]">{{ tips[k] }}</Help>
+                  <small aria-live="polite" :class="status(k)">{{
+                    hint(k)
+                  }}</small>
+                </div>
+                <div
+                  class="options"
+                  :class="k"
+                  role="group"
+                  :aria-label="labels[k]"
+                >
+                  <button
+                    v-for="v in options[k]"
+                    :key="v"
+                    :aria-pressed="picks[k].includes(v)"
+                    :class="
+                      picks[k].includes(v)
+                        ? target(k).includes(v)
+                          ? 'correct'
+                          : 'incorrect'
+                        : ''
+                    "
+                    @click="pick(k, v)"
+                  >
+                    {{ v }}
+                  </button>
+                </div>
+              </template>
+            </div>
+          </section>
+        </article>
+        <Fifths />
+      </div>
+      <dialog ref="answer" @click.self="answer.close()" class="answer">
+        <h2>
+          {{ done ? "全部正确" : "参考答案"
+          }}<button aria-label="关闭" @click="answer.close()">
+            <X :size="20" />
           </button>
-          <button class="primary" @click="next">
-            下一题 <ArrowRight :size="18" />
-          </button>
-        </footer>
-      </article>
-      <Fifths v-show="showWheel" />
-    </div>
+        </h2>
+        <dl>
+          <dt>音程</dt>
+          <dd>{{ q.interval }} · {{ names[intervals.indexOf(q.interval)] }}</dd>
+          <dt>主和弦</dt>
+          <dd>{{ q.root }}{{ q.suffix }}　{{ q.tones.join(" · ") }}</dd>
+          <dt>{{ q.root }} {{ modes[q.mode] }}</dt>
+          <dd>{{ q.scale.join(" · ") }}</dd>
+        </dl>
+        <p v-if="!earned">看过答案的题目不计入独立完成数。</p>
+        <button class="primary" @click="answer.close()">返回练习</button>
+      </dialog>
+    </template>
   </main>
   <dialog ref="settings" @click.self="settings.close()">
-    <form method="dialog">
-      <h2>
-        练习设置<button aria-label="关闭"><X :size="20" /></button>
-      </h2>
-      <p>选择要练习的调式（至少一项）</p>
-      <label v-for="(m, i) in modes" :key="m"
-        ><input
-          type="checkbox"
-          v-model="enabled"
-          :value="i"
-          :disabled="enabled.length === 1 && enabled.includes(i)"
-        />{{ roman[i] }}　{{ m }}</label
-      >
-      <p>
-        罗马数字表示调式在母大调中的级数。以左侧音为主音，在一级三和弦上只加入题目给出的音。♯4
-        和 ♭5 按音名区分。♯ 表示升，♭ 表示降，♮ 表示还原。独立音名省略
-        ♮。查看答案后本题不计入独立完成数。
-      </p>
-      <button class="primary" @click="next">
-        按所选调式换题 <ChevronRight :size="17" />
+    <h2>
+      练习设置<button aria-label="关闭" @click="settings.close()">
+        <X :size="20" />
       </button>
-    </form>
+    </h2>
+    <ModePicker v-model="draft" />
+    <p>从下一题起使用所选调式。</p>
+    <button class="primary" @click="apply">保存设置</button>
   </dialog>
 </template>
